@@ -1,0 +1,241 @@
+=====================================================
+VidSage - Notes on the YouTube Audio Download Code
+=====================================================
+
+These notes explain, in simple words, how the audio download
+script works and why each part is there.
+
+
+-----------------------------------------------------
+1. WHAT THE SCRIPT DOES
+-----------------------------------------------------
+It takes a YouTube link, downloads only the audio, converts it
+to a .wav file, saves it in a "downloads" folder, and returns
+the path of the saved file.
+
+
+-----------------------------------------------------
+2. WHAT YOU NEED TO INSTALL
+-----------------------------------------------------
+- Python library:   pip install yt-dlp
+- FFmpeg (a separate program, NOT a pip package).
+  It must be installed on the computer and added to PATH.
+  Without FFmpeg, the .wav conversion fails with an error.
+
+Note: "pydub" was imported in the first version of the code but
+never used. It can be removed unless audio editing is added later.
+
+
+-----------------------------------------------------
+3. THE THREE MAIN TOOLS (simple meaning)
+-----------------------------------------------------
+yt-dlp    -> downloads the video/audio from YouTube.
+FFmpeg    -> converts audio/video from one format to another.
+postprocessor -> a step that runs AFTER the download finishes.
+
+How they work together:
+  1. yt-dlp downloads the audio (YouTube gives .webm or .m4a).
+  2. The postprocessor asks FFmpeg to convert that file to .wav.
+
+
+-----------------------------------------------------
+4. CREATING THE DOWNLOADS FOLDER
+-----------------------------------------------------
+    DOWNLOAD_DIR = r"D:\CodeWithParthib\VidSage\downloads"
+    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+
+- The first line only stores the folder path in a variable.
+  It does NOT create anything.
+- The second line actually creates the folder.
+- exist_ok=True means: if the folder already exists, don't crash.
+- The "r" before the quotes (raw string) is needed on Windows
+  so the backslashes \ are treated as normal text.
+
+Better option (works on any computer, no hard-coded path):
+
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    DOWNLOAD_DIR = os.path.join(BASE_DIR, "downloads")
+    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+
+This creates "downloads" next to the script file.
+
+
+-----------------------------------------------------
+5. THE OPTIONS DICTIONARY (ydl_opts)
+-----------------------------------------------------
+These are settings given to yt-dlp BEFORE it starts.
+
+    output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
+
+    ydl_opts = {
+        "format": "bestaudio/best",
+        "outtmpl": output_path,
+        "postprocessors": [
+            {
+                "key": "FFmpegExtractAudio",
+                "preferredcodec": "wav",
+                "preferredquality": "192",
+            }
+        ],
+        "quiet": True,
+    }
+
+Meaning of each setting:
+
+output_path
+  A template for where to save and what to name the file.
+  %(title)s = the video's title, %(ext)s = the file extension.
+  yt-dlp fills these in by itself after checking the video.
+  It is written first because ydl_opts uses it, and a variable
+  must exist before it is used.
+
+"format": "bestaudio/best"
+  Download the best audio-only stream. If there is none,
+  fall back to the best overall file. Saves time and data
+  because the video part is not downloaded.
+
+"outtmpl"
+  Short for "output template". Tells yt-dlp to use output_path.
+  If skipped, the file goes to the current folder with a
+  default name.
+
+"postprocessors"
+  A list of steps to run after the download. Here there is one.
+
+  "key": "FFmpegExtractAudio"
+      Use FFmpeg to extract/convert the audio.
+  "preferredcodec": "wav"
+      The format to convert to.
+  "preferredquality": "192"
+      Audio quality in kbps. It matters for mp3, but wav ignores
+      it because wav is uncompressed.
+
+"quiet": True
+  Hides progress messages. Use False to see them (good for
+  debugging).
+
+
+-----------------------------------------------------
+6. WHY .WAV?
+-----------------------------------------------------
+wav -> big file, no quality loss. Best for speech-to-text,
+       audio analysis, and AI models.
+mp3 -> small file, slight quality loss. Best for listening
+       and sharing.
+
+To switch to mp3, change "preferredcodec": "wav" to "mp3".
+
+
+-----------------------------------------------------
+7. THE DOWNLOAD PART AND WHY "with" IS USED
+-----------------------------------------------------
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+        filename = os.path.splitext(ydl.prepare_filename(info))[0] + ".wav"
+    return filename
+
+Line by line:
+
+yt_dlp.YoutubeDL(ydl_opts)
+  Creates the downloader object using the settings.
+  Nothing is downloaded at this point.
+
+as ydl
+  Gives the object the short name "ydl".
+
+ydl.extract_info(url, download=True)
+  Reads the video details AND downloads it (the .wav
+  conversion also happens here). Returns "info", a dictionary
+  with title, duration, uploader, etc.
+  With download=False it only reads details.
+
+ydl.prepare_filename(info)
+  Builds the filename from the template. This is the ORIGINAL
+  name (like "My Video.webm"). After conversion the real file
+  is "My Video.wav", so the extension is swapped to .wav.
+
+return filename
+  Gives the final file path back to the caller.
+
+Where is the download function? Inside the yt-dlp library
+(site-packages\yt_dlp\YoutubeDL.py). It comes with
+"pip install yt-dlp". Methods like download() and
+extract_info() belong to the YoutubeDL class.
+
+Two ways to download:
+  ydl.download([url])
+      Only downloads. Takes a LIST of links, so even one link
+      goes inside [ ].
+  ydl.extract_info(url, download=True)
+      Downloads AND returns info (title etc.). Used when we
+      need the filename.
+
+
+-----------------------------------------------------
+8. WHAT "with" DOES
+-----------------------------------------------------
+"with" means: use this object for a while, then clean up
+automatically when the block ends, even if an error happens.
+
+Use "with" for things that must be opened and then closed:
+  - files           with open("data.txt") as f:
+  - network sessions
+  - database connections
+  - temporary folders
+
+Do NOT use it for normal values like numbers, strings, lists.
+
+Is it required here? No. The code works without it:
+
+    ydl = yt_dlp.YoutubeDL(ydl_opts)
+    info = ydl.extract_info(url, download=True)
+
+For a short script that runs once, you will notice no
+difference. But "with" is a good habit because:
+  - if an error happens halfway, cleanup still runs
+  - in long-running programs (like a web app), connections
+    do not pile up
+  - cookies (if a cookie file is used) get saved properly
+
+
+-----------------------------------------------------
+9. FINAL CLEAN VERSION OF THE CODE
+-----------------------------------------------------
+import os
+import yt_dlp
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DOWNLOAD_DIR = os.path.join(BASE_DIR, "downloads")
+os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+
+
+def download_youtube_audio(url: str) -> str:
+    output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
+
+    ydl_opts = {
+        "format": "bestaudio/best",
+        "outtmpl": output_path,
+        "postprocessors": [
+            {
+                "key": "FFmpegExtractAudio",
+                "preferredcodec": "wav",
+            }
+        ],
+        "quiet": True,
+    }
+
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+        filename = os.path.splitext(ydl.prepare_filename(info))[0] + ".wav"
+
+    return filename
+
+
+-----------------------------------------------------
+10. QUICK REMINDERS
+-----------------------------------------------------
+- Install FFmpeg and add it to PATH, or the conversion fails.
+- Fixed the folder name typo: "downloades" -> "downloads".
+- Removed the unused pydub import.
+- The old .replace(".webm", ".wav") trick only works for
+  .webm and .m4a. os.path.splitext works for any format.
