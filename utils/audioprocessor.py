@@ -18,9 +18,18 @@ def downloads_youtube_audio(url:str)->str:
                 "preferredquality": "192"
             },
         ],
-        "quiet": True,
+        "quiet": False,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
         filename = ydl.prepare_filename(info).replace(".webm", ".wav").replace(".m4a", ".wav")
     return filename
+data=downloads_youtube_audio("https://youtu.be/AlnHNi0hdO0?si=ufNxTRGRFnO3gis2")
+
+def convert_wav(input_path:str)->str:
+    output_path=os.path.splitext(input_path)[0]+"_converted.wav"
+    audio=AudioSegment.from_file(input_path)
+    audio=audio.set_channels(1).set_frame_rate(16000)
+    audio.export(output_path,format="wav")
+    return output_path
+convert_wav(data)
