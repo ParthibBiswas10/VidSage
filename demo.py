@@ -1,13 +1,12 @@
 
 import os
-
 import imageio_ffmpeg
 import yt_dlp
 
 DOWNLOAD_DIR = os.path.join(os.path.dirname(__file__), "downloads")
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
-url = input("Enter the video URL: ")
+url = input("Enter the URL: ")
 
 options = {
     "format": "bestaudio/best",
@@ -27,4 +26,4 @@ options = {
 with yt_dlp.YoutubeDL(options) as ydl:
     ydl.download([url])
 
-print("Download finished!")
+print("Audio Download finished!")
