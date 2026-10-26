@@ -24,7 +24,7 @@ def downloads_youtube_audio(url:str)->str:
         info = ydl.extract_info(url, download=True)
         filename = ydl.prepare_filename(info).replace(".webm", ".wav").replace(".m4a", ".wav")
     return filename
-data=downloads_youtube_audio("https://youtu.be/AlnHNi0hdO0?si=ufNxTRGRFnO3gis2")
+#data=downloads_youtube_audio("https://youtu.be/1udTNkhaWc8?si=jNudX-Jhmw87J8Gs")
 
 def convert_wav(input_path:str)->str:
     output_path=os.path.splitext(input_path)[0]+"_converted.wav"
@@ -32,12 +32,12 @@ def convert_wav(input_path:str)->str:
     audio=audio.set_channels(1).set_frame_rate(16000)
     audio.export(output_path,format="wav")
     return output_path
-convert_wav(data)
+
 
 
 def chunk_audio(wav_path:str,chunk_min:int=10)->list:
-    audio=AudioSegment(wav_path)
-    interval=10*60*1000; #chunk in ms, it fix the interval
+    audio=AudioSegment.from_wav(wav_path)
+    interval=chunk_min*60*1000; #chunk in ms, it fix the interval
     chunks=[]
     i=0;
     for start in range(0,len(audio),interval):
@@ -47,6 +47,32 @@ def chunk_audio(wav_path:str,chunk_min:int=10)->list:
          
          #chunk.export() takes the audio slice that’s currently in memory and saves it as a real file on your disk.
 
-         chunks.append(chunk_path)
+        chunks.append(chunk_path)
+        i+=1
+    return chunks
+
+def user_input(source:str)->list:
+    if source.startswith("https://") or source.startswith("http://"):
+        print("YouTube URL detected ! downloading audio...")
+        wav_path=downloads_youtube_audio(source)
+    else:
+        print("Local File detected ! downloading audio...")
+        wav_path=convert_wav(source)
+    
+    print("chunking in progress...")
+    chunks=chunk_audio(wav_path)
+    print(f"Audio ready — {len(chunks)} chunk(s) created.")
+    return chunks
+
+
+def main():
+    source=input("Provide Link: ")
+    chunks=user_input(source)
+    print("chunks created !")
+
+if __name__=="__main__":
+    main()
+
+
 
 
