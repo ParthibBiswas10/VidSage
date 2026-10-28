@@ -33,5 +33,5 @@ def transcribe_all(chunks:list, iptranslate:bool=False)->str:
         result+=text+" "
         print(f"Chunk {i+1} completed.", flush=True)
     
-    print("Transcription completed !")
+    print("Transcription completed !!")
     return result
