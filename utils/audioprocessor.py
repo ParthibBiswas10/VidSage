@@ -35,20 +35,21 @@ def convert_wav(input_path:str)->str:
 
 
 
-def chunk_audio(wav_path:str,chunk_min:int=10)->list:
+def chunk_audio(wav_path:str,chunk_min:int=2)->list:
     audio=AudioSegment.from_wav(wav_path)
     interval=chunk_min*60*1000; #chunk in ms, it fix the interval
     chunks=[]
-    i=0;
-    for start in range(0,len(audio),interval):
+    chunk_dir = os.path.dirname(wav_path)
+    base_name = os.path.splitext(os.path.basename(wav_path))[0]
+
+    for i, start in enumerate(range(0,len(audio),interval)):
         chunk=audio[start:start+interval]
-        chunk_path=f"{wav_path}_chunk{i}.wav"
+        chunk_path=os.path.join(chunk_dir, f"{i}_chunk_{base_name}.wav")
         chunk.export(chunk_path,format="wav")
          
          #chunk.export() takes the audio slice that’s currently in memory and saves it as a real file on your disk.
 
         chunks.append(chunk_path)
-        i+=1
     return chunks
 
 def user_input(source:str)->list:
@@ -72,7 +73,4 @@ def main():
 
 if __name__=="__main__":
     main()
-
-
-
 
