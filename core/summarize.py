@@ -2,7 +2,16 @@ from langchain_mistralai import ChatMistralAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_core.runnables import RunnablePassthrough, RunnableLambda
+import os
+
+
+def get_llm():
+    return ChatMistralAI(
+        model="mistral-small-latest",
+        mistral_api_key=os.getenv("MISTRAL_API_KEY"),
+        temperature=0.2,
+    )
+
 
 def splitTrans(trans:str)->list:
     splitter=RecursiveCharacterTextSplitter(
@@ -22,12 +31,12 @@ def summarize(transcript:str)->str:
 
     sum_chain=map_prompt | llm |StrOutputParser()
 
-    chunks=split_transcript(transcript)
+    chunks=splitTrans(transcript)
 
     chunk_summaries=[sum_chain.invoke({"text":chunk})for chunk in chunks]
     combined = "\n\n".join(chunk_summaries)
 
-    combined_prompt=ChatPromptTemplates.from_messages(
+    combined_prompt=ChatPromptTemplate.from_messages(
         [
             (
                 "system",
@@ -44,14 +53,15 @@ def summarize(transcript:str)->str:
 
 def gen_title(trans:str)->str:
     llm=get_llm()
-    title_prompt=ChatPromptTemplate([
-        ("system",
-        "Based on the transcript generate a short Professional title"
-        "max 8 words,only return title, nothiung else"
+    title_prompt=ChatPromptTemplate.from_messages([
+        (
+            "system",
+            "Based on the transcript generate a short professional title. "
+            "Use a maximum of 8 words and return only the title.",
         ),
-        ("human","{text}")
+        ("human", "{text}")
     ])
 
-    title_chain=title_prompt|llm|StrOutputParser
+    title_chain=title_prompt|llm|StrOutputParser()
 
-    return title_chain.invoke(transcript[:2000])
+    return title_chain.invoke({"text": trans[:2000]}).strip()
