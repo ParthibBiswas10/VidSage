@@ -1,5 +1,5 @@
 from dotenv import load_dotenv
-from httpx import HTTPStatusError
+from groq import APIStatusError
 
 from core.extractor import (
     extract_actions,
@@ -30,12 +30,16 @@ def main():
 
     try:
         run_analysis(transcription)
-    except HTTPStatusError as error:
-        if error.response.status_code == 402:
+    except APIStatusError as error:
+        status_code = error.status_code
+        if status_code == 401:
             raise SystemExit(
-                "Mistral rejected the request with HTTP 402 because this API "
-                "account has no billing budget. Enable billing/add API credits "
-                "in the Mistral account for MISTRAL_API_KEY, then run this again."
+                "Groq rejected the request because GROQ_API_KEY is missing or invalid."
+            ) from None
+        if status_code in {402, 429}:
+            raise SystemExit(
+                f"Groq rejected the request with HTTP {status_code}. "
+                "Check the account billing/quota and rate limits, then try again."
             ) from None
         raise
 
