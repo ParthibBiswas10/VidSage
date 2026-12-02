@@ -1,6 +1,6 @@
 import os
 from langchian_text_splitters import RecursiveCharacterSplitter
-from langchain_core.documents import documents
+from langchain_core.documents import Document
 from langchain_chroma import Chroma
 from langchian_community.embeddings import HuggingFaceEmbeddings
 
@@ -15,5 +15,42 @@ def get_embeddings():
     )
 
 def buuild_VectorStore(transcript:str)->Chroma:
-    print(building vectore store...)
+    print("building vectore store...")
+    splitter=RecursiveCharacterSplitter(
+        chunk_size=500,
+        chunk_overlap=50
+    )
+    chunk=splitter.split_text(transcript)
+    print("==============splitted transcript for vector store===============")
+    print(chunk)
+
+    print("==========================")
+
+    docs=[]
+    for i,chunk enumerate(chunks):
+        doc=Document(
+         page_content=chunk,
+            metadata={'chunk_index': i}
+        )
+        docs.append(doc)
+
+    embeddin=get_embeddings()
+
+    vector_store=Chroma.from_documents(
+        documents=docs,
+        embeddings=embedding,
+        collection_name=collection_name,
+        persist_directory=dir
+    )
+    return vector_store
+
+def load_vector_store()->Chroma:
+    embeddings=get_embeddings()
+    vector_store=Chroma(
+        collection_name=collection_name
+        persist_directory=dir
+        embeddings=embeddings
+    )
+    return vectore_store
+    
 
