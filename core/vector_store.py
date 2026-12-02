@@ -14,7 +14,7 @@ def get_embeddings():
 
     )
 
-def buuild_VectorStore(transcript:str)->Chroma:
+def build_VectorStore(transcript:str)->Chroma:
     print("building vectore store...")
     splitter=RecursiveCharacterSplitter(
         chunk_size=500,
@@ -34,7 +34,7 @@ def buuild_VectorStore(transcript:str)->Chroma:
         )
         docs.append(doc)
 
-    embeddin=get_embeddings()
+    embedding=get_embeddings()
 
     vector_store=Chroma.from_documents(
         documents=docs,
@@ -44,7 +44,7 @@ def buuild_VectorStore(transcript:str)->Chroma:
     )
     return vector_store
 
-def load_vector_store()->Chroma:
+def load_VectorStore()->Chroma:
     embeddings=get_embeddings()
     vector_store=Chroma(
         collection_name=collection_name
