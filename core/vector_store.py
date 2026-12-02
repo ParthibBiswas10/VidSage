@@ -52,5 +52,13 @@ def load_vector_store()->Chroma:
         embeddings=embeddings
     )
     return vectore_store
-    
+
+
+def get_retriver(data:Chroma,k:int=4):
+    return data.as_retriever(
+        search_type='similarity',
+        search_kwargs={"k":k}
+    )
+
+
 
