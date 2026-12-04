@@ -80,10 +80,9 @@ if __name__ == "__main__":
     lang = input("english/hinglish: ").strip() or "english"
     result = run_pipeline(src, lang)
 
-    print("\n" + "=" * 10)
+    print("\n" + "=" * 20)
     print(f"Title: {result['title']}")
     print(f"Summary: {result['summary']}")
     print(f"Action items: {result['action_items']}")
     print(f"Key decisions: {result['key_decisions']}")
     print(f"Open questions: {result['open_questions']}")
-    
