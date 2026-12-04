@@ -84,3 +84,6 @@ if __name__ == "__main__":
     print(f"Title: {result['title']}")
     print(f"Summary: {result['summary']}")
     print(f"Action items: {result['action_items']}")
+    print(f"Key decisions: {result['key_decisions']}")
+    print(f"Open questions: {result['open_questions']}")
+    
