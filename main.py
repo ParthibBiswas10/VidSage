@@ -1,21 +1,60 @@
-from utils.audioprocessor import user_input
 from dotenv import load_dotenv
+from groq import APIStatusError
+
+from core.extractor import (
+    extract_actions,
+    extract_key_decisions,
+    extract_questions,
+)
+from core.rag_engine import build_rag_chain
+from core.summarize import gen_title, summarize
 from core.transcriber import transcribe_all
-from core.extractor import extract_actions,extract_questions,extract_key_decisions
-from core.summarize import summarize,gen_title
-from core.rag_engine import build_rag_chain,ask_qn
+from utils.audioprocessor import user_input
+
 
 load_dotenv()
-def run_pipeline(src:string,lang:str="english")->dict:
-    print("here wo goooo..")
-    chunks = user_input(source)
-    transcription = transcribe_all(chunks, language=language)
+
+
+def run_analysis(transcription: str) -> dict:
+    print("\n=== Title ===")
+    title = gen_title(transcription)
+    print(title)
+
+    print("\n=== Summary ===")
+    summary = summarize(transcription)
+    print(summary)
+
+    print("\n=== Action Items ===")
+    action_items = extract_actions(transcription)
+    print(action_items)
+
+    print("\n=== Key Decisions ===")
+    decisions = extract_key_decisions(transcription)
+    print(decisions)
+
+    print("\n=== Open Questions ===")
+    questions = extract_questions(transcription)
+    print(questions)
+
+    return {
+        "title": title,
+        "summary": summary,
+        "action_items": action_items,
+        "key_decisions": decisions,
+        "open_questions": questions,
+    }
+
+
+def run_pipeline(src: str, lang: str = "english") -> dict:
+    chunks = user_input(src)
+    transcription = transcribe_all(chunks, language=lang)
 
     print("\n=== Full Transcript ===")
     print(transcription)
 
     try:
-        run_analysis(transcription)
+        analysis = run_analysis(transcription)
+        rag_chain = build_rag_chain(transcription)
     except APIStatusError as error:
         status_code = error.status_code
         if status_code == 401:
@@ -29,42 +68,19 @@ def run_pipeline(src:string,lang:str="english")->dict:
             ) from None
         raise
 
-    def run_analysis(transcription):
-    print("\n=== Title ===")
-    title=gen_title(transcription)
-
-    print("\n=== Summary ===")
-    print(summarize(transcription))
-
-    print("\n=== Action Items ===")
-    print(extract_actions(transcription))
-
-    print("\n=== Key Decisions ===")
-    print(extract_key_decisions(transcription))
-
-    print("\n=== Open Questions ===")
-    print(extract_questions(transcription))
-    rag_chain=build_rag_chain(transcription)
-
-    return{
-        title": title,
+    return {
+        **analysis,
         "transcript": transcription,
-        "summary": summary,
-        "action_items": action_item,
-        "key_decisions": decisions,
-        "open_questions": questions,
         "rag_chain": rag_chain,
     }
 
 
+if __name__ == "__main__":
+    src = input("Enter yt url: ").strip()
+    lang = input("english/hinglish: ").strip() or "english"
+    result = run_pipeline(src, lang)
 
-if __name__=="_main_":
-    src=input("Enter yt url: ").strip()
-    lang=input("english/hinglish: ").strip()
-    result=run_pipeline(src,lang)
-
-    print("\n"+"="*10)
+    print("\n" + "=" * 10)
     print(f"Title: {result['title']}")
     print(f"Summary: {result['summary']}")
     print(f"Action items: {result['action_items']}")
-    print()
