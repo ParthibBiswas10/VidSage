@@ -2,7 +2,11 @@ from langchain_groq import ChatGroq
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 import os
-from core.vector_store import build_VectorStore,load_vector_store,get_retriver
+from core.vector_store import (
+    build_VectorStore,
+    load_vector_store,
+    get_retriever,
+)
 def get_llm():
     return ChatGroq(
         model="openai/gpt-oss-12b",
@@ -15,7 +19,7 @@ def format_docs(docs):
 
 def build_rag_chain(transcription:str):
     vector_store=build_VectorStore(transcription)
-    retriver=get_retriver(vector_store,4)
+    retriver=get_retriever(vector_store,4)
     llm=get_llm()
     prompt=ChatPromptTemplate.from_messages(
         [("system",
@@ -36,8 +40,8 @@ def build_rag_chain(transcription:str):
     return retriver,chain
 
 def load_rag_chain():
-    vector_store=load_VectorStore()
-    retriver=get_retriver(vector_store,4)
+    vector_store=load_vector_store()
+    retriver=get_retriever(vector_store,4)
     llm=get_llm()
     prompt=ChatPromptTemplate.from_messages(
         [("system",
