@@ -6,7 +6,7 @@ from core.extractor import (
     extract_key_decisions,
     extract_questions,
 )
-from core.rag_engine import build_rag_chain
+from core.rag_engine import build_rag_chain,ask_qn
 from core.summarize import gen_title, summarize
 from core.transcriber import transcribe_all
 from utils.audioprocessor import user_input
@@ -86,3 +86,12 @@ if __name__ == "__main__":
     print(f"Action items: {result['action_items']}")
     print(f"Key decisions: {result['key_decisions']}")
     print(f"Open questions: {result['open_questions']}")
+
+    print("\n=== RAG Chain ===")
+    retriever, chain = result["rag_chain"]
+    while True:
+        query = input("\nAsk a question (or type 'exit' to quit): ").strip()
+        if query.lower() == "exit":
+            break
+        answer = ask_qn(query, retriever, chain)
+        print(f"Answer: {answer}")
