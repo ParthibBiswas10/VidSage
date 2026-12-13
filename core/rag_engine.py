@@ -2,7 +2,7 @@ from langchain_groq import ChatGroq
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 import os
-from core.vectore_store import build_VectorStore,load_vector_store,get_retriver
+from core.vector_store import build_VectorStore,load_vector_store,get_retriver
 def get_llm():
     return ChatGroq(
         model="openai/gpt-oss-12b",

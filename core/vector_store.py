@@ -27,7 +27,7 @@ def build_VectorStore(transcript:str)->Chroma:
     print("==========================")
 
     docs=[]
-    for i,chunk enumerate(chunks):
+    for i,chunk in enumerate(chunks):
         doc=Document(
          page_content=chunk,
             metadata={'chunk_index': i}
@@ -47,8 +47,8 @@ def build_VectorStore(transcript:str)->Chroma:
 def load_VectorStore()->Chroma:
     embeddings=get_embeddings()
     vector_store=Chroma(
-        collection_name=collection_name
-        persist_directory=dir
+        collection_name=collection_name,
+        persist_directory=dir,
         embeddings=embeddings
     )
     return vectore_store
