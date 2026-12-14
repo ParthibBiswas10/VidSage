@@ -1,7 +1,6 @@
 """VidSage - Streamlit front end.
 
-Place this file in the project root (next to the `core/` and `utils/` folders)
-and run:  streamlit run app.py
+Run from the project root with:  streamlit run app.py
 """
 from __future__ import annotations
 
